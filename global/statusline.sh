@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Claude Code status line: billing org, context %, model, 5h/7d limits, overage forecast.
+# Claude Code status line: billing org, project dir (+ host IP over SSH), context %, model + effort,
+# 5h/7d limits, overage forecast.
 # Install: see README.md. Needs bash (3.2+ is fine, for stock macOS) and jq.
 
 PAYLOAD=$(cat)
@@ -37,12 +38,15 @@ is_on() { case "$1" in ''|0|false|FALSE|no|NO) return 1 ;; esac; }
 # --- SESSION DATA ---
 # One jq call for everything (process spawns are slow on Windows, and this runs every refresh).
 # rate_limits is absent for API-key/cloud-provider sessions and before the first API response,
-# so those fields come back empty rather than 0.
-IFS=$SEP read -r MODEL CONTEXT_PCT FIVE_PCT_RAW FIVE_PCT FIVE_RESET SEVEN_PCT SEVEN_RESET < <(
+# so those fields come back empty rather than 0. effort is absent for models without effort levels.
+# The directory is stripped of control characters: it's untrusted text and goes to the terminal.
+IFS=$SEP read -r MODEL EFFORT PROJECT_DIR CONTEXT_PCT FIVE_PCT_RAW FIVE_PCT FIVE_RESET SEVEN_PCT SEVEN_RESET < <(
     printf '%s' "$PAYLOAD" | jqr '
         def pct: if . == null then "" else (. + 0.5 | floor) end;
         [
             (.model.display_name // "Unknown Model"),
+            (.effort.level // ""),
+            (.workspace.project_dir // .workspace.current_dir // .cwd // "" | gsub("[[:cntrl:]]"; "")),
             (.context_window.used_percentage // 0 | floor),
             (.rate_limits.five_hour.used_percentage // ""),
             (.rate_limits.five_hour.used_percentage | pct),
@@ -53,6 +57,19 @@ IFS=$SEP read -r MODEL CONTEXT_PCT FIVE_PCT_RAW FIVE_PCT FIVE_RESET SEVEN_PCT SE
 )
 MODEL=${MODEL:-Unknown Model}
 CONTEXT_PCT=${CONTEXT_PCT:-0}
+
+# --- LOCATION (project dir, and host IP when this is a remote machine) ---
+# The dir Claude Code was launched in, by its last path component (splits on / and \).
+DIR_NAME=${PROJECT_DIR%[/\\]}
+DIR_NAME=${DIR_NAME##*[/\\]}
+[ -z "$DIR_NAME" ] && [ -n "$PROJECT_DIR" ] && DIR_NAME="/"
+# sshd sets SSH_CONNECTION="<client ip> <client port> <server ip> <server port>", so a session on a
+# VM you SSH'd into shows the address you reached it on. Pure expansion, no subprocess.
+HOST_IP=""
+if [ -n "$SSH_CONNECTION" ]; then
+    HOST_IP=${SSH_CONNECTION#* * }
+    HOST_IP=${HOST_IP%% *}
+fi
 
 # --- BILLING IDENTITY (org / account) ---
 # Mirrors Claude Code's own lookup: config home is $CLAUDE_CONFIG_DIR or ~/.claude; the global
@@ -199,6 +216,12 @@ fi
 # --- OUTPUT ---
 # printf '%s', not echo -e: names containing backslashes or % must print literally
 ORG_STR="${ORG_COLOR}🏢 ${ORG_NAME}${RESET}${DIM} (${ORG_SOURCE})${RESET}"
-printf '%s\n' "${ORG_STR}  |  ${ICON} ${COLOR}Context: ${CONTEXT_PCT}%${RESET}  |  🧠 ${MODEL}"
+LOC_STR=""
+[ -n "$DIR_NAME" ] && LOC_STR="📁 ${DIR_NAME}"
+if [ -n "$HOST_IP" ]; then
+    LOC_STR="${LOC_STR:-🖥️} ${DIM}@${RESET} ${HOST_IP}"
+fi
+MODEL_STR="🧠 ${MODEL}${EFFORT:+${DIM} (${EFFORT})${RESET}}"
+printf '%s\n' "${ORG_STR}${LOC_STR:+  |  ${LOC_STR}}  |  ${ICON} ${COLOR}Context: ${CONTEXT_PCT}%${RESET}  |  ${MODEL_STR}"
 [ -n "$LIMITS_STR" ] && printf '%s\n' "$LIMITS_STR"
 exit 0
