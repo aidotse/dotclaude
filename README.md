@@ -66,7 +66,7 @@ A few choices in `settings.json` that aren't obvious:
 ## Status line
 
 ```
-🏢 Acme Corp (cswap)  |  🟡 Context: 63%  |  🧠 Opus 5.5
+🏢 Acme Corp (cswap)  |  📁 dotclaude @ 10.0.0.42  |  🟡 Context: 63%  |  🧠 Opus 5.5 (high)
 🕒 5h: 40% (resets @ 01:58PM)  |  📅 7d: 13% (resets @ Mon 12:58PM)  |  💸 Overage @ 01:11PM
 ```
 
@@ -78,8 +78,11 @@ teams. Line 1:
   stable color, and the dim suffix shows the config profile: `default` (`~/.claude`), `cswap` (a
   [claude-swap](https://github.com/realiti4/claude-swap) `cswap run` session), or `custom` (any other
   `CLAUDE_CONFIG_DIR`).
+- **Directory**: the directory the session was launched in (its last path component). When you're on a remote
+  machine or VM over SSH or mosh, it's followed by `@ <ip>`, the address you reached the machine on (from
+  `$SSH_CONNECTION`, which mosh passes through from the SSH login it starts with). Local sessions show no IP. VMs you reach some other way (a local hypervisor console, some IDE remotes) don't set it.
 - **Context**: how full the context window is, colored green below 60%, yellow below 80%, red above that.
-- **Model**: the model in use.
+- **Model**: the model in use, with the session's effort level dimmed after it, when the model supports effort.
 
 Line 2 appears only for claude.ai Pro/Max/Team/Enterprise logins, after the session's first response:
 

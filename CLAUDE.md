@@ -48,6 +48,10 @@
   inside it) can be absent: it's subscriber-only, it appears after the first API response, and a window is dropped once
   its `resets_at` passes. `context_window.used_percentage` can be `null`. Percentages can be floats, and `resets_at` is
   in epoch seconds.
+- **Environment**: the host IP comes from `$SSH_CONNECTION` (`<client ip> <client port> <server ip> <server port>`),
+  read with parameter expansion only. mosh sessions have it too: `mosh-server` passes it through from the SSH
+  login that starts it (checked with mosh 1.4.0). Detecting a VM any other way would need extra subprocesses or
+  platform-specific files, so a VM reached without SSH shows no IP.
 - **Global config**: the login identity comes from `.oauthAccount` in the global config, resolved the way Claude Code
   does it (see the comment in the script). `claude-swap` resolves it the same way. Its `cswap run` sessions live under
   `.../claude-swap/sessions/<n>-<email>/` on Linux and `~/.claude-swap-backup/sessions/...` on macOS/Windows, which is
