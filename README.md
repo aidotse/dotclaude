@@ -31,6 +31,20 @@ repo.
   `RTK.md` documents it. Without `rtk` on `PATH`, that hook fails on every Bash call. `rtk init -g` generates both
   the hook and `RTK.md`, so after deploying these templates you only need the binary.
 
+## Making it yours
+
+These are working defaults with opinions, not a neutral baseline. Fork the repo, or edit your copy, and check these
+first:
+
+- **Terminal formatting** (`global/CLAUDE.user.md`, *Terminal Responses Only*): replaces headings, bold, and italics
+  with inline code, for terminals that show them as flat text. Delete the section if yours renders Markdown well.
+- **Model and effort** (`global/settings.json`: `model`, `advisorModel`, `modelSettings`, `autoCompactWindow`):
+  Opus with high effort. Pick what fits your plan and budget.
+- **Privacy** (`env`): turns off telemetry, and with it automatic updates. See [Settings notes](#settings-notes).
+- **RTK** (`hooks`, `global/RTK.md`): if you don't use it, remove the hook, `RTK.md`, and its import at the top of
+  `CLAUDE.user.md`.
+- **Appearance** (`theme`, `tui`, `statusLine`): a matter of taste.
+
 ## Checking consistency
 
 ```sh

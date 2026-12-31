@@ -8,6 +8,8 @@
   provisioning logic. That belongs to whatever provisions the machine.
 - **User level only**: nothing project-specific, no auto memory, no credentials or account data, and nothing tied to
   one machine or terminal (e.g. the Warp plugin). If a setting only makes sense on some machines, leave it out.
+- **Neutral wording**: anyone may use these templates. Don't write in the first person or refer to one person's setup,
+  employer, or field. Give the reason for a preference, and list it under "Making it yours" in the README.
 - **Layout**: `global/` mirrors `~/.claude/` one-to-one. The only exception is `global/CLAUDE.user.md`, which deploys as
   `~/.claude/CLAUDE.md`. Never create a file named `CLAUDE.md`, or a `.claude/` directory, under `global/`, because
   Claude Code would load it as instructions for this repo. If you add another renamed file, update `installed_name` and
